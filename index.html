@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MASS COFFEE 앱 설치</title>
+
+<meta property="og:title" content="MASS COFFEE 앱 설치" />
+<meta property="og:description" content="QR을 찍으면 내 폰에 맞는 스토어로 바로 이동합니다." />
+<meta property="og:type" content="website" />
+
+<script>
+/* ================================================================= */
+/*  ★★★ 여기 두 줄만 고치면 됩니다 ★★★                              */
+/*                                                                   */
+/*  따옴표 " " 안의 주소만 바꾸세요. 따옴표는 지우지 마세요.          */
+/* ================================================================= */
+
+var 아이폰_스토어_주소   = "https://apps.apple.com/app/id6797696056";
+var 안드로이드_스토어_주소 = "https://play.google.com/store/apps/details?id=jp.masscoffee.app";
+
+/* ================================================================= */
+/*  ↓↓↓ 아래는 건드리지 마세요 ↓↓↓                                   */
+/* ================================================================= */
+
+var 목적지;
+(function () {
+  var ua = navigator.userAgent || "";
+
+  // 아이패드는 최신 iPadOS에서 맥으로 위장하므로 터치 지원 여부로 추가 판별
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) ||
+              (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+
+  // 아이폰이면 앱스토어, 그 외(안드로이드·PC)는 전부 플레이스토어
+  목적지 = isIOS ? 아이폰_스토어_주소 : 안드로이드_스토어_주소;
+
+  // 페이지가 그려지기 전에 바로 이동 (뒤로가기 눌러도 무한루프 안 되게 replace 사용)
+  window.location.replace(목적지);
+})();
+</script>
+
+<style>
+  :root {
+    --orange: #f93800;
+    --ink: #333333;
+    --gray: #8a8a8a;
+    --bg: #f2f2f2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+  .wrap { width: 100%; max-width: 380px; text-align: center; }
+
+  .logo img { width: 100%; max-width: 220px; height: auto; margin: 0 auto; display: block; }
+
+  .loading { margin-top: 28px; font-size: 14px; color: var(--gray); }
+  .dot {
+    display: inline-block; width: 7px; height: 7px; margin: 0 2px;
+    background: var(--orange); border-radius: 50%;
+    animation: bounce 1.2s infinite ease-in-out;
+  }
+  .dot:nth-child(2) { animation-delay: .15s; }
+  .dot:nth-child(3) { animation-delay: .3s; }
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0);    opacity: .35; }
+    30%           { transform: translateY(-6px); opacity: 1; }
+  }
+
+  /* 자동 이동이 실패했을 때만 나타나는 예비 링크 (카카오톡 등 일부 인앱 브라우저 대비) */
+  .fallback { display: none; margin-top: 26px; }
+  body.show-fallback .fallback { display: block; }
+  body.show-fallback .loading  { display: none; }
+
+  .fallback a {
+    display: block;
+    padding: 18px 22px;
+    background: var(--ink);
+    color: #fff;
+    text-decoration: none;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .fallback p { margin-top: 14px; font-size: 13px; color: var(--gray); }
+</style>
+</head>
+
+<body>
+  <div class="wrap">
+
+    <div class="logo">
+      <img src="mass-logo.png" alt="MASS COFFEE" />
+    </div>
+
+    <p class="loading">
+      <span id="t-loading">스토어로 이동 중입니다</span>
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    </p>
+
+    <div class="fallback">
+      <a id="t-link" href="#">스토어 열기</a>
+      <p id="t-note">이동이 안 되면 위를 눌러주세요.</p>
+    </div>
+
+  </div>
+
+<script>
+  document.getElementById("t-link").href = 목적지;
+
+  /* --- 폰 언어가 일본어면 일본어 문구로 자동 교체 (기본은 한국어) --- */
+  if ((navigator.language || "").toLowerCase().indexOf("ja") === 0) {
+    document.documentElement.lang = "ja";
+    document.getElementById("t-loading").textContent = "ストアへ移動しています";
+    document.getElementById("t-link").textContent    = "ストアを開く";
+    document.getElementById("t-note").textContent    = "移動しない場合は上を押してください。";
+  }
+
+  // 3초 안에 이동이 안 됐으면 예비 링크를 보여줌
+  setTimeout(function () {
+    document.body.classList.add("show-fallback");
+  }, 3000);
+</script>
+</body>
+</html>
